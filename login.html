@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Scam Catcher — Log Masuk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #070d1a;
+      --bg2:       #0a1628;
+      --border:    #0f3460;
+      --border2:   #1e3a5f;
+      --blue:      #4a9eff;
+      --blue-dim:  #4a7aaa;
+      --text:      #e0f0ff;
+      --text-dim:  #7ec8ff;
+      --text-mute: #2a4a6a;
+      --green:     #22c55e;
+      --red:       #ef4444;
+    }
+    html, body { height: 100%; font-family: 'Exo 2', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+    canvas#bg { position: fixed; inset: 0; z-index: 0; }
+    .layout { position: relative; z-index: 1; display: grid; grid-template-columns: 42% 1fr; height: 100vh; overflow: hidden; }
+    .left { background: rgba(10,22,40,0.88); border-right: 1px solid var(--border); padding: 32px 30px; display: flex; flex-direction: column; justify-content: space-between; backdrop-filter: blur(12px); overflow-y: auto; }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+    .brand-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--border); border: 1.5px solid var(--blue); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-name { font-family: 'Share Tech Mono', monospace; font-size: 14px; color: var(--text); letter-spacing: .1em; }
+    .brand-sub  { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--blue-dim); letter-spacing: .12em; }
+    .hero-title { font-size: 24px; font-weight: 700; line-height: 1.4; color: var(--text); margin-bottom: 10px; }
+    .hero-title span { color: var(--blue); }
+    .hero-desc { font-size: 12px; color: var(--blue-dim); line-height: 1.8; margin-bottom: 24px; }
+    .pill { display: flex; align-items: center; gap: 10px; background: rgba(15,30,53,.7); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; transition: border-color .2s; }
+    .pill:hover { border-color: var(--blue); }
+    .pill-icon { width: 30px; height: 30px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .pill-text { font-size: 12px; color: var(--text-dim); line-height: 1.4; }
+    .pill-label { font-size: 10px; color: var(--blue-dim); margin-top: 1px; }
+    .stats-row { display: flex; gap: 10px; margin-top: 20px; }
+    .stat-box { flex: 1; background: rgba(7,13,26,.8); border: 1px solid var(--border2); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-val { font-family: 'Share Tech Mono', monospace; font-size: 18px; font-weight: 700; color: var(--blue); }
+    .stat-lbl { font-size: 9px; color: var(--blue-dim); margin-top: 3px; letter-spacing: .07em; }
+    .right { display: flex; align-items: center; justify-content: center; padding: 20px 24px; overflow-y: auto; }
+    .card { width: 100%; max-width: 400px; background: rgba(10,22,40,.9); border: 1px solid var(--border2); border-radius: 16px; padding: 28px 26px; backdrop-filter: blur(16px); }
+    #form-title { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    #form-sub   { font-size: 11px; color: var(--blue-dim); margin-bottom: 18px; }
+    .tab-row { display: flex; background: rgba(7,13,26,.7); border: 1px solid var(--border2); border-radius: 8px; padding: 3px; margin-bottom: 18px; }
+    .tab { flex: 1; padding: 7px; text-align: center; font-family: 'Share Tech Mono', monospace; font-size: 11px; font-weight: 700; color: var(--blue-dim); cursor: pointer; border-radius: 6px; letter-spacing: .06em; transition: all .2s; }
+    .tab.active { background: var(--border); color: var(--text); border: 1px solid var(--blue); }
+    .field-wrap { margin-bottom: 12px; }
+    .field-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--blue); letter-spacing: .08em; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+    .field-input { width: 100%; background: var(--bg2); border: 1px solid var(--border2); border-radius: 8px; padding: 9px 12px; font-size: 12px; color: var(--text); font-family: 'Exo 2', sans-serif; outline: none; transition: border-color .2s; }
+    .field-input:focus { border-color: var(--blue); }
+    .field-input::placeholder { color: var(--text-mute); }
+    .field-row { display: flex; gap: 10px; }
+    .field-row .field-wrap { flex: 1; }
+    .pw-wrap { position: relative; }
+    .toggle-pw { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--blue-dim); letter-spacing: .06em; }
+    .toggle-pw:hover { color: var(--blue); }
+    .forgot-link { display: block; text-align: right; font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--blue-dim); cursor: pointer; margin-top: -6px; margin-bottom: 12px; }
+    .forgot-link:hover { color: var(--blue); }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .check-box { width: 15px; height: 15px; border-radius: 4px; border: 1px solid var(--border2); background: var(--bg2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .2s; cursor: pointer; }
+    .check-box.on { background: var(--border); border-color: var(--blue); }
+    .check-label { font-size: 11px; color: var(--blue-dim); cursor: pointer; }
+    .check-label span { color: var(--blue); }
+    .main-btn { width: 100%; background: var(--border); border: 1.5px solid var(--blue); color: var(--text); font-family: 'Share Tech Mono', monospace; font-size: 12px; font-weight: 700; padding: 11px; border-radius: 8px; cursor: pointer; letter-spacing: .08em; margin-bottom: 14px; transition: background .2s; }
+    .main-btn:hover { background: #1a4a80; }
+    .divider { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .divider-line { flex: 1; height: 1px; background: var(--border2); }
+    .divider-text { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-mute); letter-spacing: .08em; }
+    .sso-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .sso-btn { flex: 1; background: var(--bg2); border: 1px solid var(--border2); border-radius: 8px; padding: 9px; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; transition: border-color .2s; font-size: 12px; color: var(--text-dim); font-family: 'Exo 2', sans-serif; }
+    .sso-btn:hover { border-color: var(--blue); }
+    .sso-icon { width: 18px; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+    .footer-txt { font-size: 11px; color: var(--text-mute); text-align: center; line-height: 1.7; }
+    .footer-txt span { color: var(--blue); cursor: pointer; }
+    .footer-txt span:hover { text-decoration: underline; }
+    .err-msg { font-size: 10px; color: var(--red); margin-top: 4px; display: none; }
+    .str-bar { height: 3px; border-radius: 2px; margin-top: 5px; background: var(--border2); transition: all .3s; }
+    .str-label { font-family: 'Share Tech Mono', monospace; font-size: 9px; margin-top: 3px; }
+    .success-wrap { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 10px 0; }
+    .success-icon { width: 56px; height: 56px; border-radius: 50%; background: #052e16; border: 2px solid var(--green); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; overflow-y: auto; }
+      .left { display: none; }
+      .right { padding: 30px 16px; align-items: flex-start; padding-top: 40px; }
+      html, body { overflow: auto; }
+      .field-row { flex-direction: column; gap: 0; }
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .card { animation: fadeUp .6s .2s both; }
+    .left { animation: fadeUp .5s .1s both; }
+  </style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="layout">
+
+  <!-- LEFT -->
+  <div class="left">
+    <div>
+      <div class="brand-row">
+        <div class="brand-icon"><i class="ti ti-shield-lock" style="font-size:20px;color:#4a9eff"></i></div>
+        <div>
+          <div class="brand-name">SCAM CATCHER</div>
+          <div class="brand-sub">CYBERSECURITY TRAINING GAME</div>
+        </div>
+      </div>
+      <div class="hero-title">Latih diri kau.<br><span>Jangan jadi</span><br>mangsa scam.</div>
+      <div class="hero-desc">3 section cabaran yang akan latih kau mengenali, mengesan dan pulih daripada ancaman scam online.</div>
+      <div class="pill">
+        <div class="pill-icon" style="background:#0f2d5a">🎮</div>
+        <div><div class="pill-text">Section 1 — Scam Catcher</div><div class="pill-label">Tangkap scam characters yang jatuh</div></div>
+      </div>
+      <div class="pill">
+        <div class="pill-icon" style="background:#1a0f29">🔍</div>
+        <div><div class="pill-text">Section 2 — Spot the Red Flag</div><div class="pill-label">Kesan red flags dalam mesej scam</div></div>
+      </div>
+      <div class="pill">
+        <div class="pill-icon" style="background:#052e16">🛡️</div>
+        <div><div class="pill-text">Section 3 — Scam Recovery</div><div class="pill-label">Susun langkah pemulihan yang betul</div></div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-val">12K+</div><div class="stat-lbl">PEMAIN</div></div>
+      <div class="stat-box"><div class="stat-val">3</div><div class="stat-lbl">SECTION</div></div>
+      <div class="stat-box"><div class="stat-val">98%</div><div class="stat-lbl">BERMANFAAT</div></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="card">
+      <div id="form-title">Selamat kembali, Agent.</div>
+      <div id="form-sub">Log masuk untuk teruskan latihan kau.</div>
+
+      <div class="tab-row">
+        <div class="tab active" id="tab-login" onclick="switchTab('login')">LOG MASUK</div>
+        <div class="tab"        id="tab-signup" onclick="switchTab('signup')">DAFTAR</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" action="login" method="post">
+        <div class="field-wrap">
+          <div class="field-label"><i class="ti ti-user" style="font-size:12px"></i> EMAIL ATAU USERNAME</div>
+          <input class="field-input" name="username" id="lid" type="text" placeholder="contoh@email.com atau username" autocomplete="username"/>
+          <div class="err-msg" id="err-lid">Sila masukkan email atau username.</div>
+        </div>
+        <div class="field-wrap">
+          <div class="field-label"><i class="ti ti-lock" style="font-size:12px"></i> PASSWORD</div>
+          <div class="pw-wrap">
+            <input class="field-input" name="password" id="lpw" type="password" placeholder="Masukkan password" autocomplete="current-password" style="padding-right:80px"/>
+            <button class="toggle-pw" type="button" onclick="togglePw('lpw',this)">TUNJUK</button>
+          </div>
+          <div class="err-msg" id="err-lpw">Sila masukkan password.</div>
+        </div>
+        <a class="forgot-link" onclick="showForgot()">Lupa password?</a>
+        <div class="check-row" onclick="toggleRemember()" style="cursor:pointer">
+          <div class="check-box" id="rem-box"></div>
+          <div class="check-label">Ingat saya di peranti ini</div>
+        </div>
+        <button class="main-btn" type="submit">[ LOG MASUK ]</button>
+        <div class="divider"><div class="divider-line"></div><div class="divider-text">ATAU MASUK DENGAN</div><div class="divider-line"></div></div>
+        <div class="sso-row">
+          <button class="sso-btn" type="button" onclick="ssoClick('Google')">
+            <div class="sso-icon" style="background:#fff">
+              <svg width="14" height="14" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            </div>Google
+          </button>
+          <button class="sso-btn" type="button" onclick="ssoClick('Facebook')">
+            <div class="sso-icon" style="background:#1877f2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </div>Facebook
+          </button>
+        </div>
+        <div class="footer-txt">Belum ada akaun? <span onclick="switchTab('signup')">Daftar sekarang</span></div>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signup-form" action="register" method="post" style="display:none">
+        <div class="field-row">
+          <div class="field-wrap">
+            <div class="field-label"><i class="ti ti-user" style="font-size:12px"></i> NAMA PENUH</div>
+            <input class="field-input" name="fullName" id="sname" type="text" placeholder="Nama kau" autocomplete="name"/>
+            <div class="err-msg" id="err-sname">Sila masukkan nama.</div>
+          </div>
+          <div class="field-wrap">
+            <div class="field-label"><i class="ti ti-at" style="font-size:12px"></i> USERNAME</div>
+            <input class="field-input" name="username" id="suser" type="text" placeholder="agent_xyz" autocomplete="username"/>
+            <div class="err-msg" id="err-suser">Username diperlukan.</div>
+          </div>
+        </div>
+        <div class="field-wrap">
+          <div class="field-label"><i class="ti ti-mail" style="font-size:12px"></i> EMAIL</div>
+          <input class="field-input" name="email" id="semail" type="email" placeholder="contoh@email.com" autocomplete="email"/>
+          <div class="err-msg" id="err-semail">Sila masukkan email yang sah.</div>
+        </div>
+        <div class="field-wrap">
+          <div class="field-label"><i class="ti ti-lock" style="font-size:12px"></i> PASSWORD</div>
+          <div class="pw-wrap">
+            <input class="field-input" name="password" id="spw" type="password" placeholder="Minimum 8 aksara" autocomplete="new-password" oninput="checkStr(this.value)" style="padding-right:80px"/>
+            <button class="toggle-pw" type="button" onclick="togglePw('spw',this)">TUNJUK</button>
+          </div>
+          <div class="str-bar" id="str-bar"></div>
+          <div class="str-label" id="str-label"></div>
+          <div class="err-msg" id="err-spw">Password minimum 8 aksara.</div>
+        </div>
+        <div class="field-wrap">
+          <div class="field-label"><i class="ti ti-lock-check" style="font-size:12px"></i> SAHKAN PASSWORD</div>
+          <input class="field-input" name="confirmPassword" id="spw2" type="password" placeholder="Ulang password" autocomplete="new-password"/>
+          <div class="err-msg" id="err-spw2">Password tidak sepadan.</div>
+        </div>
+
+        <!-- CHECKBOX NATIVE -->
+        <div class="check-row">
+          <input type="checkbox"
+                 id="agree-box"
+                 style="width:15px;height:15px;cursor:pointer;accent-color:#4a9eff;flex-shrink:0;margin:0"/>
+          <label for="agree-box" class="check-label">
+            Saya bersetuju dengan <span>Terma Penggunaan</span> dan <span>Dasar Privasi</span>
+          </label>
+        </div>
+        <div class="err-msg" id="err-agree">Sila bersetuju dengan terma terlebih dahulu.</div>
+
+        <button class="main-btn" type="button" onclick="submitRegister()">[ DAFTAR SEKARANG ]</button>
+        <div class="divider"><div class="divider-line"></div><div class="divider-text">ATAU DAFTAR DENGAN</div><div class="divider-line"></div></div>
+        <div class="sso-row">
+          <button class="sso-btn" type="button" onclick="ssoClick('Google')">
+            <div class="sso-icon" style="background:#fff">
+              <svg width="14" height="14" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            </div>Google
+          </button>
+          <button class="sso-btn" type="button" onclick="ssoClick('Facebook')">
+            <div class="sso-icon" style="background:#1877f2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </div>Facebook
+          </button>
+        </div>
+        <div class="footer-txt">Dah ada akaun? <span onclick="switchTab('login')">Log masuk di sini</span></div>
+      </form>
+
+      <!-- FORGOT PASSWORD -->
+      <div id="forgot-form" style="display:none">
+        <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">Reset Password</div>
+        <div style="font-size:11px;color:var(--blue-dim);margin-bottom:16px">Masukkan email kau. Kami akan hantar link reset.</div>
+        <div class="field-wrap">
+          <div class="field-label"><i class="ti ti-mail" style="font-size:12px"></i> EMAIL BERDAFTAR</div>
+          <input class="field-input" id="remail" type="email" placeholder="contoh@email.com"/>
+          <div class="err-msg" id="err-remail">Sila masukkan email yang sah.</div>
+        </div>
+        <button class="main-btn" type="button" onclick="doReset()">[ HANTAR LINK RESET ]</button>
+        <div class="footer-txt"><span onclick="switchTab('login')">← Kembali ke log masuk</span></div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div id="success-wrap" class="success-wrap">
+        <div class="success-icon"><i class="ti ti-check" style="font-size:24px;color:#22c55e"></i></div>
+        <div style="font-size:15px;font-weight:700;color:var(--text)" id="sc-title">Berjaya!</div>
+        <div style="font-size:11px;color:var(--blue-dim);line-height:1.8" id="sc-msg"></div>
+        <a href="player/dashboard.html">
+          <button class="main-btn" style="width:auto;padding:10px 28px;margin-bottom:0">[ MULA MISI ] →</button>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+let remMe = false;
+
+/* Tab switching */
+function switchTab(t) {
+  ['login','signup'].forEach(x => {
+    document.getElementById('tab-'+x).classList.toggle('active', x===t);
+    document.getElementById(x+'-form').style.display = x===t ? 'block' : 'none';
+  });
+  document.getElementById('forgot-form').style.display = 'none';
+  document.getElementById('success-wrap').style.display = 'none';
+  document.getElementById('form-title').textContent = t==='login' ? 'Selamat kembali, Agent.' : 'Sertai pasukan kami.';
+  document.getElementById('form-sub').textContent   = t==='login' ? 'Log masuk untuk teruskan latihan kau.' : 'Daftar dan mula latihan anti-scam kau.';
+}
+
+/* Forgot password */
+function showForgot() {
+  document.getElementById('login-form').style.display  = 'none';
+  document.getElementById('forgot-form').style.display = 'block';
+  document.getElementById('form-title').textContent = 'Reset Password';
+  document.getElementById('form-sub').textContent   = 'Jangan risau, kami bantu kau.';
+}
+
+/* Toggle show/hide password */
+function togglePw(id, btn) {
+  const i = document.getElementById(id);
+  i.type = i.type === 'password' ? 'text' : 'password';
+  btn.textContent = i.type === 'text' ? 'SEMBUNYI' : 'TUNJUK';
+}
+
+/* Remember me checkbox */
+function toggleRemember() {
+  remMe = !remMe;
+  document.getElementById('rem-box').classList.toggle('on', remMe);
+}
+
+/* Error helper */
+function err(id, show) {
+  document.getElementById(id).style.display = show ? 'block' : 'none';
+}
+
+/* Password strength */
+function checkStr(pw) {
+  let s = 0;
+  if (pw.length >= 8)           s++;
+  if (/[A-Z]/.test(pw))         s++;
+  if (/[0-9]/.test(pw))         s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+  const c = [{w:'0%',c:'#1e3a5f',t:''},{w:'25%',c:'#ef4444',t:'Lemah'},{w:'50%',c:'#f97316',t:'Sederhana'},{w:'75%',c:'#fbbf24',t:'Kuat'},{w:'100%',c:'#22c55e',t:'Sangat Kuat'}][s];
+  const b = document.getElementById('str-bar');
+  const l = document.getElementById('str-label');
+  b.style.width = c.w; b.style.background = c.c;
+  l.textContent = c.t; l.style.color = c.c;
+}
+
+/* Register validation + submit */
+function submitRegister() {
+  const name  = document.getElementById('sname').value.trim();
+  const user  = document.getElementById('suser').value.trim();
+  const email = document.getElementById('semail').value.trim();
+  const pw    = document.getElementById('spw').value;
+  const pw2   = document.getElementById('spw2').value;
+  const agree = document.getElementById('agree-box').checked;
+  let ok = true;
+
+  if (!name)                      { err('err-sname',  true);  ok = false; } else err('err-sname',  false);
+  if (!user)                      { err('err-suser',  true);  ok = false; } else err('err-suser',  false);
+  if (!email || !email.includes('@')) { err('err-semail', true); ok = false; } else err('err-semail', false);
+  if (!pw || pw.length < 8)       { err('err-spw',    true);  ok = false; } else err('err-spw',    false);
+  if (pw !== pw2)                 { err('err-spw2',   true);  ok = false; } else err('err-spw2',   false);
+
+  if (!agree) {
+    document.getElementById('err-agree').style.display = 'block';
+    ok = false;
+  } else {
+    document.getElementById('err-agree').style.display = 'none';
+  }
+
+  if (!ok) return;
+
+  // Hantar form ke Java Servlet
+  document.getElementById('signup-form').submit();
+}
+
+/* Reset password */
+function doReset() {
+  const e = document.getElementById('remail').value.trim();
+  if (!e || !e.includes('@')) { err('err-remail', true); return; }
+  err('err-remail', false);
+  showSuccess('Email Dihantar!', 'Link reset telah dihantar ke<br><strong>' + e + '</strong>.<br>Semak inbox kau.');
+}
+
+/* SSO */
+function ssoClick(p) {
+  showSuccess(p + ' Berjaya!', 'Selamat datang, Agent!<br>Akaun ' + p + ' kau telah disambungkan.');
+}
+
+/* Success screen */
+function showSuccess(title, msg) {
+  ['login-form','signup-form','forgot-form'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('success-wrap').style.display = 'flex';
+  document.getElementById('sc-title').textContent  = title;
+  document.getElementById('sc-msg').innerHTML      = msg;
+  document.getElementById('form-title').textContent = '';
+  document.getElementById('form-sub').textContent   = '';
+}
+
+/* Error & success URL params (dari Java Servlet redirect) */
+window.onload = function() {
+  const params  = new URLSearchParams(window.location.search);
+  const error   = params.get('error');
+  const success = params.get('success');
+
+  if (error === 'invalid')  { alert('Username/email atau password salah!'); }
+  else if (error === 'username') { switchTab('signup'); alert('Username dah digunakan. Cuba username lain.'); }
+  else if (error === 'email')    { switchTab('signup'); alert('Email dah didaftarkan. Cuba email lain.'); }
+  else if (error === 'failed')   { switchTab('signup'); alert('Pendaftaran gagal. Cuba lagi.'); }
+
+  if (success === 'registered') { alert('Pendaftaran berjaya! Sila log masuk.'); }
+};
+
+/* Animated background */
+const cv = document.getElementById('bg'), ctx = cv.getContext('2d');
+let W, H, pts = [];
+
+function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; init(); }
+function init() {
+  pts = [];
+  for (let i = 0; i < 55; i++) {
+    pts.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.4+.4, vx: (Math.random()-.5)*.22, vy: (Math.random()-.5)*.22, a: Math.random()*.3+.07 });
+  }
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(74,158,255,0.04)'; ctx.lineWidth = .5;
+  for (let x = 0; x < W; x += 44) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 44) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  [{x:W*.2,y:H*.3,r:300,c:'74,158,255',a:.06},{x:W*.8,y:H*.7,r:260,c:'34,197,94',a:.04},{x:W*.5,y:H*.1,r:180,c:'74,158,255',a:.03}].forEach(o => {
+    const g = ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);
+    g.addColorStop(0, `rgba(${o.c},${o.a})`); g.addColorStop(1, `rgba(${o.c},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x,o.y,o.r,0,Math.PI*2); ctx.fill();
+  });
+  pts.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(74,158,255,${p.a})`; ctx.fill();
+  });
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i+1; j < pts.length; j++) {
+      const dx = pts[i].x-pts[j].x, dy = pts[i].y-pts[j].y, d = Math.sqrt(dx*dx+dy*dy);
+      if (d < 100) {
+        ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y);
+        ctx.strokeStyle = `rgba(74,158,255,${.08*(1-d/100)})`; ctx.lineWidth = .5; ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+window.addEventListener('resize', resize);
+resize(); draw();
+</script>
+</body>
+</html>
