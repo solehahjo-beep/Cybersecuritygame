@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homebaked Cookies - Fresh & Delicious</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: #8B4513;
+            color: #FFF8DC;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Cute Cartoon Cookie Background Pattern */
+        .cookie-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23D2691E'/%3E%3Ccircle cx='35' cy='40' r='5' fill='%23654321'/%3E%3Ccircle cx='65' cy='40' r='5' fill='%23654321'/%3E%3Ccircle cx='50' cy='60' r='5' fill='%23654321'/%3E%3Ccircle cx='30' cy='55' r='4' fill='%23654321'/%3E%3Ccircle cx='70' cy='55' r='4' fill='%23654321'/%3E%3Ccircle cx='45' cy='35' r='3' fill='%23FFE4B5'/%3E%3Ccircle cx='55' cy='35' r='3' fill='%23FFE4B5'/%3E%3Cpath d='M 40 65 Q 50 75 60 65' stroke='%23654321' stroke-width='3' fill='none'/%3E%3C/svg%3E");
+            background-size: 80px 80px;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(101, 67, 33, 0.9);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #FFE4B5;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #FFE4B5;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #FFD700;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6rem 2rem 4rem;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            background: rgba(101, 67, 33, 0.8);
+            padding: 3rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 3px solid #D2691E;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            color: #FFE4B5;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: #D2691E;
+            color: #FFF8DC;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .cta-button:hover {
+            background: #FF8C00;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 5rem 2rem;
+            background: rgba(139, 69, 19, 0.95);
+        }
+
+        .features-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #FFE4B5;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: rgba(101, 67, 33, 0.8);
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #D2691E;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #FFE4B5;
+        }
+
+        .feature-card p {
+            line-height: 1.6;
+        }
+
+        /* Products Section */
+        .products {
+            padding: 5rem 2rem;
+            background: rgba(160, 82, 45, 0.9);
+        }
+
+        .products-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: rgba(101, 67, 33, 0.9);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #D2691E;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: scale(1.05);
+        }
+
+        .product-image {
+            height: 200px;
+            background: linear-gradient(135deg, #D2691E, #8B4513);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .product-info h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            color: #FFE4B5;
+        }
+
+        .product-info p {
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #FFD700;
+            margin-bottom: 1rem;
+        }
+
+        .order-button {
+            background: #D2691E;
+            color: #FFF8DC;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+
+        .order-button:hover {
+            background: #FF8C00;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: 5rem 2rem;
+            background: rgba(139, 69, 19, 0.95);
+        }
+
+        .testimonials-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .testimonial-card {
+            background: rgba(101, 67, 33, 0.8);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            border-left: 4px solid #D2691E;
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-author {
+            color: #FFE4B5;
+            font-weight: bold;
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 5rem 2rem;
+            background: rgba(160, 82, 45, 0.9);
+        }
+
+        .contact-container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .contact-form {
+            background: rgba(101, 67, 33, 0.8);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #FFE4B5;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #D2691E;
+            border-radius: 8px;
+            background: rgba(255, 248, 220, 0.9);
+            color: #654321;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .submit-button {
+            background: #D2691E;
+            color: #FFF8DC;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: background 0.3s ease;
+        }
+
+        .submit-button:hover {
+            background: #FF8C00;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(101, 67, 33, 0.95);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .social-links {
+            margin: 1rem 0;
+        }
+
+        .social-links a {
+            color: #FFE4B5;
+            font-size: 1.5rem;
+            margin: 0 1rem;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: #FFD700;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .features-grid,
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Floating Cookie Animation */
+        .floating-cookie {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0.6;
+            z-index: -1;
+            animation: floatCookie 15s infinite linear;
+        }
+
+        @keyframes floatCookie {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cute Cartoon Cookie Background -->
+    <div class="cookie-background"></div>
+
+    <!-- Floating Cookies Animation -->
+    <div class="floating-cookie" style="left: 10%; animation-delay: 0s;">🍪</div>
+    <div class="floating-cookie" style="left: 30%; animation-delay: 3s;">🍪</div>
+    <div class="floating-cookie" style="left: 50%; animation-delay: 6s;">🍪</div>
+    <div class="floating-cookie" style="left: 70%; animation-delay: 9s;">🍪</div>
+    <div class="floating-cookie" style="left: 90%; animation-delay: 12s;">🍪</div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">🍪 Homebaked Cookies</a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#testimonials">Reviews</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>🍪 Freshly Baked with Love</h1>
+            <p>Experience the warmth and comfort of homemade cookies, baked fresh daily using traditional recipes and the finest ingredients. Each cookie is a hug in edible form!</p>
+            <a href="#products" class="cta-button">Order Now</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="features-container">
+            <h2 class="section-title">Why Choose Our Cookies?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🥚</div>
+                    <h3>Fresh Ingredients</h3>
+                    <p>We use only the finest, farm-fresh ingredients including organic flour, real butter, and free-range eggs.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👩‍🍳</div>
+                    <h3>Handmade with Love</h3>
+                    <p>Every cookie is carefully crafted by hand, ensuring perfect texture and taste in every bite.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚚</div>
+                    <h3>Fast Delivery</h3>
+                    <p>Order today and receive your freshly baked cookies within 24 hours, still warm from the oven.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products" id="products">
+        <div class="products-container">
+            <h2 class="section-title">Our Delicious Collection</h2>
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="product-image">🍪</div>
+                    <div class="product-info">
+                        <h3>Classic Chocolate Chip</h3>
+                        <p>The timeless favorite with generous chunks of Belgian chocolate.</p>
+                        <div class="price">$12.99 / dozen</div>
+                        <button class="order-button">Add to Cart</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">🍪</div>
+                    <div class="product-info">
+                        <h3>Oatmeal Raisin</h3>
+                        <p>Hearty oats with plump raisins and a hint of cinnamon.</p>
+                        <div class="price">$11.99 / dozen</div>
+                        <button class="order-button">Add to Cart</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">🍪</div>
+                    <div class="product-info">
+                        <h3>Double Chocolate</h3>
+                        <p>Rich chocolate cookie with chocolate chips for ultimate indulgence.</p>
+                        <div class="price">$13.99 / dozen</div>
+                        <button class="order-button">Add to Cart</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">🍪</div>
+                    <div class="product-info">
+                        <h3>Sugar Cookies</h3>
+                        <p>Soft and buttery with a perfect sweet glaze on top.</p>
+                        <div class="price">$10.99 / dozen</div>
+                        <button class="order-button">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials" id="testimonials">
+        <div class="testimonials-container">
+            <h2 class="section-title">What Our Customers Say</h2>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"These are the best cookies I've ever had! They remind me of my grandmother's baking. The chocolate chip cookies are absolutely divine!"</p>
+                <p class="testimonial-author">- Sarah M.</p>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"Ordered for my daughter's birthday party and everyone loved them. Fresh, delicious, and delivered right on time. Will definitely order again!"</p>
+                <p class="testimonial-author">- Michael R.</p>
+            </div>
+            <div class="testimonial-card">
+                <p class="testimonial-text">"The double chocolate cookies are to die for! Perfect with a glass of milk. These have become our weekly treat."</p>
+                <p class="testimonial-author">- Emily K.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="contact-container">
+            <h2 class="section-title">Get In Touch</h2>
+            <p>Have questions or want to place a custom order? We'd love to hear from you!</p>
+            <form class="contact-form">
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">Your Message</label>
+                    <textarea id="message" name="message" required></textarea>
+                </div>
+                <button type="submit" class="submit-button">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2024 Homebaked Cookies. Made with ❤️ and lots of butter.</p>
+            <div class="social-links">
+                <a href="#">📘</a>
+                <a href="#">📷</a>
+                <a href="#">🐦</a>
+                <a href="#">📌</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Simple form submission handler
+        document.querySelector('.contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your message! We\'ll get back to you soon with some sweet news! 🍪');
+            this.reset();
+        });
+
+        // Add to cart button handlers
+        document.querySelectorAll('.order-button').forEach(button => {
+            button.addEventListener('click', function() {
+                alert('Yum! Added to your cart! 🍪');
+            });
+        });
+    </script>
+</body>
+</html>
